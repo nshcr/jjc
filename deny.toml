@@ -2,8 +2,7 @@
 all-features = true
 
 [advisories]
-# Block unmaintained crates when jjc depends on them directly. The current
-# transitive paste 1.0.15 advisory has no safe upgrade until ratatui moves.
+# Block unmaintained crates when jjc depends on them directly.
 unmaintained = "workspace"
 ignore = []
 
