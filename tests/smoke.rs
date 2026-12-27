@@ -1041,6 +1041,69 @@ fn jj_resolve_file_directory_conflict_stays_protocol_limited() -> io::Result<()>
 }
 
 #[test]
+fn jj_resolve_handles_canceled_directory_and_file_terms() -> io::Result<()> {
+    if !jj_available() {
+        return Ok(());
+    }
+    for (target, pivot) in [("d", "d/a"), ("d/a", "d")] {
+        let repo = init_repo("canceled-terms")?;
+        let write_side = |path: &str, content: &str| -> io::Result<()> {
+            let file = repo.join(path);
+            fs::create_dir_all(file.parent().unwrap())?;
+            fs::write(file, content)?;
+            fs::write(repo.join("other"), content)
+        };
+        let remove_side = |path: &str| -> io::Result<()> {
+            fs::remove_file(repo.join(path))?;
+            if repo.join("d").is_dir() {
+                fs::remove_dir(repo.join("d"))?;
+            }
+            Ok(())
+        };
+
+        // At target the merge is left - pivot + middle - base + right.
+        // The middle branch keeps pivot's entry. A separate three-way
+        // conflict prevents jj from canceling whole trees at the root.
+        write_side(target, "base\n")?;
+        assert_success(jj(&repo).args(["new", "-m", "pivot"]).output()?);
+        remove_side(target)?;
+        write_side(pivot, "pivot\n")?;
+        assert_success(jj(&repo).args(["new", "-m", "left"]).output()?);
+        remove_side(pivot)?;
+        write_side(target, "left\n")?;
+        let left = rev(&repo)?;
+        assert_success(jj(&repo).args(["new", "@-", "-m", "middle"]).output()?);
+        fs::write(repo.join("other"), "middle\n")?;
+        let middle = rev(&repo)?;
+        assert_success(jj(&repo).args(["new", "@--", "-m", "right"]).output()?);
+        write_side(target, "right\n")?;
+        let right = rev(&repo)?;
+        assert_success(jj(&repo).args(["new", &left, &middle, &right]).output()?);
+
+        assert!(fs::read_to_string(repo.join(target))?.contains("<<<<<<<"));
+        let other = fs::read(repo.join("other"))?;
+        assert_success(
+            jj(&repo)
+                .env("JJC_KEYS", "3:wq<Enter>")
+                .args(merge_editor_config())
+                .args(["resolve", "--tool", "jjc", target])
+                .output()?,
+        );
+        assert_eq!(fs::read_to_string(repo.join(target))?, "right\n");
+        assert_eq!(fs::read(repo.join("other"))?, other);
+        let output = jj(&repo).args(["resolve", "--list"]).output()?;
+        assert_success_ref(&output);
+        let remaining = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(remaining.lines().count(), 1, "{remaining}");
+        assert!(
+            remaining.starts_with("other") && remaining.contains("3-sided"),
+            "{remaining}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn jj_resolve_multi_side_conflict_stays_protocol_limited() -> io::Result<()> {
     if !jj_available() {
         return Ok(());

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nshcr/jjc/actions/workflows/ci.yml/badge.svg)](https://github.com/nshcr/jjc/actions/workflows/ci.yml)
 [![Rust 1.97.1+](https://img.shields.io/badge/rust-1.97.1%2B-orange.svg)](https://www.rust-lang.org)
-[![Jujutsu](https://img.shields.io/badge/Jujutsu-0.47.1_baseline-blueviolet.svg)](https://docs.jj-vcs.dev/)
+[![Jujutsu](https://img.shields.io/badge/Jujutsu-0.48.0_baseline-blueviolet.svg)](https://docs.jj-vcs.dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **One terminal-native editor for Jujutsu commit messages, interactive diffs, and merge conflicts.**
@@ -19,7 +19,7 @@ It is a single Rust binary with no GUI runtime. Text, diff, and merge views shar
 Tree-sitter syntax highlighting and Unicode-aware terminal rendering.
 
 > [!IMPORTANT]
-> `jjc` is experimental. The tested protocol baseline is `jj 0.47.1`; see
+> `jjc` is experimental. The tested protocol baseline is `jj 0.48.0`; see
 > [Current limits](#current-limits) before relying on it for unusual conflicts.
 
 ## Quick start
@@ -81,20 +81,25 @@ revision; saving with nothing selected reports `No changes selected` without
 rewriting either revision. `converge` uses the text editor when descriptions
 cannot be merged automatically and you choose to edit them.
 
-With jj 0.47.1, `split` edits both commit descriptions in a single text session;
+With jj 0.48.0, `split` edits both commit descriptions in a single text session;
 keep the `JJ: describe` separators intact. The recommended `ui.editor` config
 uses jj's `$path` and 1-based `$line` variables to open at the intended line.
 The previous `["jjc", "edit"]` configuration also works, starting at line 1.
 `file edit` can edit existing files or create new files; canceling leaves the
 revision unchanged. New files are created only on save.
 
-With jj 0.47.1, `jj resolve --tool :editor` uses the configured `ui.editor`.
+`jj resolve --tool :editor` uses the configured `ui.editor`.
 With the recommended `$line` configuration, jjc opens at the first conflict
 so you can edit the conflict markers directly,
 including conflicts with more than two sides. Save the resolved text with
 `Ctrl-S`, or cancel with `Ctrl-C`. Empty or unchanged output is rejected by jj.
 The named `--tool jjc` route retains the three-pane merge UI and its two-side
 limit; its side-selection keys do not apply to manual marker editing.
+
+In jj 0.48.0, matching directory or file entries can cancel during a merge.
+If that leaves a two-sided file conflict, run `jj resolve --tool jjc` on the
+file that `jj resolve --list` reports. This may be a file inside the directory.
+A path that still mixes a file and a directory cannot be resolved this way.
 
 ## Highlights
 
@@ -227,10 +232,10 @@ The current version and platform contract is in the
 ./scripts/verify.sh full
 ```
 
-The full gate is Linux/macOS-only and requires Rust 1.97.1, `jj 0.47.1`, and
+The full gate is Linux/macOS-only and requires Rust 1.97.1, `jj 0.48.0`, and
 Expect. It rejects missing prerequisites and protocol-version drift instead of
 silently skipping integration coverage.
-jjc and jj 0.47.1 share the pinned Rust 1.97.1 toolchain across local checks,
+jjc and jj 0.48.0 share the pinned Rust 1.97.1 toolchain across local checks,
 blocking CI, dependency policy, and release builds.
 
 Manual text editing preserves existing LF and CRLF line endings. Line-end
@@ -247,7 +252,7 @@ the edited text.
 - `jj` rejects some non-normal-file and unresolved executable-bit conflicts
   before invoking an external merge tool.
 - Visual mode, cross-line motion ranges, broader text objects, macros,
-  file/directory conflicts, symlink conflicts, multi-side conflict UI, and the
+  unresolved file/directory conflicts, symlink conflicts, multi-side UI, and the
   actual agent runtime are not implemented yet.
 - Diff editing uses jj's default directory invocation mode; configuring
   `edit-invocation-mode = "file-by-file"` is not supported by `jjc`.
