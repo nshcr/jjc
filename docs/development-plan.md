@@ -189,7 +189,7 @@ The checkout already contains:
   keys, guarded saves, and cleanup on cancel.
 - A read-only `jjc doctor` whose generated config is exercised through all three
   routes and whose version status distinguishes the tested protocol from drift.
-- Rust 1.97.1 metadata and CI matrices for formatting, clippy, tests, pinned
+- Rust 1.97.1 minimum, Rust 1.101.0 for formatting, Clippy, tests, pinned
   `jj 0.48.0`, installation, and latest-`jj` advisory probing.
 
 The Phase 5 local gate passed from the converged working state. After the branch
@@ -489,7 +489,7 @@ The [2026-12-27 audit](upstream-alignment-2026-12-27.md) covers both ways
 that mixed file and directory entries can simplify. The named merge tool
 can resolve a resulting two-sided file conflict at the original path or
 inside the directory. All three editor commands and the Rust 1.97.1 minimum
-are unchanged.
+are unchanged. Development and release builds now use Rust 1.101.0.
 
 ## Validation policy
 

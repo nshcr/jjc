@@ -35,8 +35,8 @@ run_full_gate() {
     require_command expect
 
     actual_rust=$(rustc --version | awk '{print $2}')
-    if [ "$actual_rust" != "1.97.1" ]; then
-        printf 'error: Rust 1.97.1 is required, found %s\n' "$actual_rust" >&2
+    if [ "$actual_rust" != "1.101.0" ]; then
+        printf 'error: Rust 1.101.0 is required, found %s\n' "$actual_rust" >&2
         exit 2
     fi
 

@@ -232,11 +232,11 @@ The current version and platform contract is in the
 ./scripts/verify.sh full
 ```
 
-The full gate is Linux/macOS-only and requires Rust 1.97.1, `jj 0.48.0`, and
+The full gate is Linux/macOS-only and requires Rust 1.101.0, `jj 0.48.0`, and
 Expect. It rejects missing prerequisites and protocol-version drift instead of
 silently skipping integration coverage.
-jjc and jj 0.48.0 share the pinned Rust 1.97.1 toolchain across local checks,
-blocking CI, dependency policy, and release builds.
+Development, CI and releases use Rust 1.101.0. Linux CI also checks the
+locked dependency graph with Rust 1.97.1, the minimum for jjc and jj 0.48.0.
 
 Manual text editing preserves existing LF and CRLF line endings. Line-end
 motions and edits operate before the CRLF terminator; new lines inherit the
